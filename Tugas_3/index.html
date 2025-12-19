@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD</title>
+</head>
+<body>
+    <h3>CRUD Sederhana</h3>
+
+    <!-- Input untuk memasukkan nama  -->
+    <input type="text" id="nama" placeholder="Nama">
+
+    <!-- Tombol untuk menambah data  -->
+    <button onclick="tambah()">Tambah</button>
+
+    <!-- Tombol menampilkan data  -->
+    <ul id="list"></ul>
+
+    <script>
+        // Mengambil elemen list
+        const list = document.getElementById('list');
+
+        // Read
+        // Mengambil data dari backend dan menampilkannya 
+        function loadData() {
+            fetch('/data') // Meminta data keserver
+                .then (res => res.json()) // Mengubah respons ke JSON
+                .then(data => {
+                    list.innerHTML = '';  // Mengosongkan list
+                    data.forEach(item => {
+                        // Menampilkan data kehalaman
+                        list.innerHTML += `
+                        <li>
+                            ${item.nama}
+                            <a href="#" onclick="edit(${item.id}, '${item.nama}')">edit</a>
+                            <a href="#" onclick="hapus(${item.id}, '${item.nama}')">delete</a>
+                        </li>
+                        `;
+                    });
+                });
+
+        }
+
+        // Create
+        // Menambahkan data baru 
+        function tambah() {
+            const nama = document.getElementById('nama').value;
+
+            // Mengirim data ke backend
+            fetch('/data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nama })
+            })
+            .then(() => {
+                // Mengosongkan input
+                document.getElementById('nama').value = '';
+
+                // Memuat ulang data
+                loadData();
+            });
+        }
+
+        // Update
+        // Mengubah data yang sudah ada
+        function edit(id, namaLama) {
+            const namaBaru = prompt('Ubah nama:', namaLama);
+            if (!namaBaru) return;
+
+            fetch(`/data/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ nama: namaBaru})
+            })
+            .then(loadData);
+        }
+
+        // Delete
+        // Menghapus data
+        function hapus(id) {
+            fetch(`/data/${id}`, { method: 'DELETE' })
+                .then(loadData);
+        }
+
+        //Memangil data pertama kali saat halaman di buka
+        loadData();
+    </script>
+    
+</body>
+</html>
